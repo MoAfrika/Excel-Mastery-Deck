@@ -1,0 +1,898 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Excel Mastery Flashcards</title>
+
+    <!-- Script Sources -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.0.6/purify.min.js"></script>
+
+    <style>
+        :root {
+            /* Variables */
+            --primary: #107c41;
+            --primary-hover: #0c6132;
+            --bg: #f8fafc;
+            --bg-pattern: radial-gradient(#e2e8f0 1px, transparent 1px);
+            --bg-size: 24px 24px;
+
+            --card-bg: #ffffff;
+            --card-border: 1px solid rgba(0,0,0,0.08);
+            --text: #1e293b;
+            --text-light: #64748b;
+
+            --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+
+            /* Accents */
+            --blue-accent: #3b82f6;
+            --purple-accent: #8b5cf6;
+            --green-accent: #10b981;
+            --orange-accent: #f59e0b;
+            --red-accent: #ef4444;
+
+            --radius-md: 12px;
+            --radius-lg: 20px;
+        }
+
+        /* Dark Theme */
+        [data-theme="dark"] {
+            --primary: #22c55e;
+            --primary-hover: #16a34a;
+            --bg: #0f172a;
+            --bg-pattern: radial-gradient(#1e293b 1px, transparent 1px);
+            --card-bg: #1e293b;
+            --card-border: 1px solid rgba(255,255,255,0.08);
+            --text: #f1f5f9;
+            --text-light: #94a3b8;
+            --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.3);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.3);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.4);
+        }
+
+        /* Eye Candy Theme */
+        [data-theme="candy"] {
+            --primary: #db2777;
+            --bg: #fdf2f8;
+            --bg-pattern: none;
+            --bg-gradient: linear-gradient(135deg, #8b5cf6 0%, #ec4899 50%, #f43f5e 100%);
+            --card-bg: rgba(255, 255, 255, 0.85);
+            --text: #4c1d95;
+            --text-light: #6d28d9;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background-color: var(--bg);
+            background-image: var(--bg-pattern);
+            background-size: var(--bg-size);
+            color: var(--text);
+            line-height: 1.6;
+            padding: 2rem;
+            min-height: 100vh;
+            transition: background 0.3s ease, color 0.3s ease;
+        }
+
+        body[data-theme="candy"] {
+            background-image: var(--bg-gradient);
+            background-attachment: fixed;
+            background-size: cover;
+        }
+
+        /* Focus Accessibility */
+        :focus-visible {
+            outline: 3px solid var(--blue-accent);
+            outline-offset: 2px;
+            border-radius: 4px;
+        }
+
+        /* --- Header & Controls --- */
+        header {
+            max-width: 1000px;
+            margin: 0 auto 2rem;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        h1 {
+            color: var(--primary);
+            font-size: 2.5rem;
+            font-weight: 800;
+            margin-bottom: 0.25rem;
+        }
+
+        .controls-container {
+            background: var(--card-bg);
+            padding: 1rem;
+            border-radius: 16px;
+            box-shadow: var(--shadow-md);
+            border: var(--card-border);
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .primary-actions {
+            display: flex;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .filter-row {
+            display: flex;
+            gap: 0.75rem;
+            align-items: center;
+            flex-wrap: wrap;
+            justify-content: center;
+            padding-top: 0.5rem;
+            border-top: 1px solid var(--card-border);
+        }
+
+        /* Inputs & Buttons */
+        button, select, input {
+            padding: 0.6rem 1rem;
+            border: 1px solid transparent;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            font-family: inherit;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        input {
+            border: 1px solid var(--text-light);
+            background: rgba(128,128,128,0.05);
+            color: var(--text);
+            min-width: 200px;
+        }
+
+        input:focus { border-color: var(--primary); outline: none; }
+
+        .btn-primary {
+            background-color: var(--primary);
+            color: white;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .btn-primary:hover { background-color: var(--primary-hover); transform: translateY(-1px); }
+
+        .btn-secondary {
+            background-color: transparent;
+            color: var(--text);
+            border: 1px solid var(--card-border);
+        }
+        .btn-secondary:hover { background-color: rgba(128,128,128,0.05); }
+
+        .btn-chip {
+            padding: 0.4rem 0.8rem;
+            font-size: 0.8rem;
+            border-radius: 20px;
+            background: rgba(128,128,128,0.1);
+            color: var(--text-light);
+            border: 1px solid transparent;
+        }
+
+        .btn-chip.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        /* --- Grid Layout --- */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+            perspective: 1000px;
+        }
+
+        /* --- Card Components --- */
+        .card-container {
+            background-color: transparent;
+            width: 100%;
+            min-height: 400px; /* Changed to min-height for flexibility */
+            cursor: pointer;
+            border-radius: var(--radius-lg);
+            position: relative;
+            content-visibility: auto; /* Performance boost */
+            contain-intrinsic-size: 400px;
+        }
+
+        .card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            min-height: 400px;
+            text-align: center;
+            transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            transform-style: preserve-3d;
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-lg);
+        }
+
+        /* Hover only on non-touch devices */
+        @media (hover: hover) {
+            .card-container:hover .card-inner { box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1); }
+        }
+
+        .card-container.flipped .card-inner { transform: rotateY(180deg); }
+
+        .card-front, .card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            -webkit-backface-visibility: hidden;
+            backface-visibility: hidden;
+            display: flex;
+            flex-direction: column;
+            padding: 1.5rem;
+            border-radius: var(--radius-lg);
+            background-color: var(--card-bg);
+            border: var(--card-border);
+            overflow: hidden;
+        }
+
+        .card-front { z-index: 2; align-items: center; justify-content: center; }
+
+        /* Category Color Bar */
+        .card-front::after {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; height: 6px;
+            background-color: var(--accent-color, var(--text-light));
+        }
+
+        .icon-wrapper {
+            font-size: 2.5rem;
+            margin-bottom: 1.5rem;
+            color: var(--accent-color, var(--primary));
+            background: rgba(128,128,128,0.06);
+            width: 80px; height: 80px;
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+        }
+
+        .card-category-badge {
+            position: absolute;
+            top: 1rem; right: 1rem;
+            font-size: 0.7rem; font-weight: 700;
+            text-transform: uppercase; letter-spacing: 0.05em;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            background-color: rgba(128,128,128,0.1);
+            color: var(--accent-color, var(--text-light));
+        }
+
+        .card-title { font-size: 1.4rem; font-weight: 700; color: var(--text); margin-bottom: 0.5rem; line-height: 1.3; }
+        .card-question { font-size: 1rem; color: var(--text-light); }
+
+        .flip-btn {
+            margin-top: auto;
+            background: transparent;
+            color: var(--text-light);
+            border: 1px solid var(--card-border);
+            border-radius: 20px;
+            padding: 0.5rem 1rem;
+            font-size: 0.8rem;
+            pointer-events: none; /* Let the container handle click */
+        }
+
+        /* Back Side Layout */
+        .card-back { transform: rotateY(180deg); text-align: left; }
+
+        .card-content-scroll {
+            flex-grow: 1;
+            overflow-y: auto;
+            padding-right: 0.5rem;
+            scrollbar-width: thin;
+        }
+
+        .answer-section { margin-bottom: 1rem; }
+        .answer-label {
+            font-size: 0.7rem; text-transform: uppercase; font-weight: 700;
+            color: var(--text-light); display: block; margin-bottom: 0.25rem;
+        }
+        .answer-text { font-size: 1rem; color: var(--text); line-height: 1.6; }
+        .answer-text strong { color: var(--primary); }
+
+        .divider { height: 1px; background: var(--card-border); margin: 0.75rem 0; }
+
+        .pro-tip-box {
+            background: rgba(245, 158, 11, 0.1);
+            border-left: 3px solid var(--orange-accent);
+            padding: 0.75rem;
+            border-radius: 0 8px 8px 0;
+            font-size: 0.9rem;
+        }
+        .pro-tip-title { font-weight: 700; color: var(--orange-accent); font-size: 0.8rem; text-transform: uppercase; display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.25rem; }
+
+        .ai-actions {
+            margin-top: 1rem;
+            display: flex; gap: 0.5rem;
+        }
+
+        .btn-ai { flex: 1; font-size: 0.8rem; justify-content: center; }
+
+        /* --- Study Mode Overlay --- */
+        .study-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: var(--bg);
+            z-index: 2000;
+            display: flex; flex-direction: column; align-items: center;
+            padding: 2rem;
+            transition: opacity 0.3s;
+            opacity: 0; pointer-events: none;
+        }
+
+        .study-overlay.active { opacity: 1; pointer-events: all; }
+
+        .study-header {
+            width: 100%; max-width: 600px;
+            display: flex; justify-content: space-between; align-items: center;
+            margin-bottom: 2rem;
+        }
+
+        .progress-bar-container {
+            width: 100%; max-width: 600px; height: 6px;
+            background: rgba(128,128,128,0.2);
+            border-radius: 3px; margin-bottom: 2rem;
+            overflow: hidden;
+        }
+        .progress-fill {
+            height: 100%; background: var(--primary); width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .study-card-wrapper {
+            width: 100%; max-width: 500px;
+            height: 450px;
+            perspective: 1000px;
+            margin-bottom: 2rem;
+        }
+
+        /* Reusing card styles but ensuring single display */
+        .study-card-wrapper .card-container { height: 100%; cursor: default; }
+
+        .study-controls {
+            display: flex; gap: 1rem; width: 100%; max-width: 500px;
+            justify-content: center;
+        }
+
+        .btn-rate {
+            flex: 1; flex-direction: column; padding: 1rem; gap: 0.5rem;
+            border: 2px solid transparent;
+        }
+        .btn-rate:hover { transform: translateY(-2px); }
+
+        .rate-fail { background: rgba(239, 68, 68, 0.1); color: var(--red-accent); border-color: var(--red-accent); }
+        .rate-hard { background: rgba(245, 158, 11, 0.1); color: var(--orange-accent); border-color: var(--orange-accent); }
+        .rate-good { background: rgba(16, 185, 129, 0.1); color: var(--green-accent); border-color: var(--green-accent); }
+
+        /* --- Modals --- */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.6); backdrop-filter: blur(4px);
+            z-index: 3000;
+            display: flex; align-items: center; justify-content: center;
+            opacity: 0; pointer-events: none; transition: opacity 0.2s;
+        }
+        .modal-overlay.active { opacity: 1; pointer-events: all; }
+
+        .modal-content {
+            background: var(--card-bg);
+            width: 90%; max-width: 600px; max-height: 85vh;
+            border-radius: var(--radius-lg);
+            display: flex; flex-direction: column;
+            box-shadow: var(--shadow-lg);
+            transform: translateY(20px); transition: transform 0.3s;
+        }
+        .modal-overlay.active .modal-content { transform: translateY(0); }
+
+        .modal-header {
+            padding: 1.5rem; border-bottom: 1px solid var(--card-border);
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .modal-body { padding: 1.5rem; overflow-y: auto; }
+
+        /* Helper classes */
+        .hidden { display: none !important; }
+
+        /* Dynamic Category Colors via CSS Variables */
+        .cat-definitions { --accent-color: var(--blue-accent); }
+        .cat-formulas { --accent-color: var(--purple-accent); }
+        .cat-functions { --accent-color: var(--green-accent); }
+        .cat-shortcuts { --accent-color: var(--orange-accent); }
+        .cat-errors { --accent-color: var(--red-accent); }
+
+        /* Reduced Motion */
+        @media (prefers-reduced-motion: reduce) {
+            .card-inner, .modal-content, .study-overlay { transition: none !important; }
+            .card-container.flipped .card-inner { transform: none; }
+            .card-container.flipped .card-back { z-index: 5; } /* Simple z-index swap */
+        }
+
+        @media print {
+            .controls-container, .study-overlay, .modal-overlay { display: none; }
+            .card-container { page-break-inside: avoid; border: 1px solid #ccc; margin-bottom: 1rem; min-height: auto; }
+            .card-inner { box-shadow: none; display: flex; flex-direction: row; height: auto; border: none; }
+            .card-front, .card-back { position: relative; width: 50%; height: auto; border: 1px solid #eee; }
+        }
+    </style>
+</head>
+<body id="appBody">
+
+    <header>
+        <a href="./" style="color:var(--primary)">← Formula lab</a><h1>Excel Mastery Deck</h1>
+        <p class="subtitle">Master spreadsheets with spaced repetition & AI</p>
+
+        <div class="controls-container">
+            <div class="primary-actions">
+                <button class="btn-primary" onclick="studyApp.startStudySession()">
+                    <i data-lucide="play-circle"></i> Start Study Session
+                </button>
+                <button class="btn-secondary" id="apiKeyBtn" onclick="ui.openModal('keyModal')">
+                    <i data-lucide="key"></i> Set AI Key
+                </button>
+                <div class="theme-select-wrapper">
+                    <select id="themeSelector" onchange="ui.changeTheme(this.value)">
+                        <option value="light">☀️ Light</option>
+                        <option value="dark">🌙 Dark</option>
+                        <option value="candy">🍬 Candy</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="filter-row">
+                <i data-lucide="search" size="16" style="color:var(--text-light)"></i>
+                <input type="text" id="searchInput" placeholder="Search cards..." oninput="studyApp.handleSearch(this.value)">
+
+                <select id="sortSelect" onchange="studyApp.handleSort(this.value)">
+                    <option value="default">Sort: Default</option>
+                    <option value="random">Sort: Random</option>
+                    <option value="hardest">Sort: Hardest First</option>
+                </select>
+            </div>
+
+            <div class="filter-row" id="categoryChips">
+                <!-- Chips injected by JS -->
+            </div>
+        </div>
+    </header>
+
+    <div class="grid" id="cardGrid">
+        <!-- Cards injected by JS -->
+    </div>
+
+    <!-- --- STUDY MODE OVERLAY --- -->
+    <div id="studyOverlay" class="study-overlay" role="dialog" aria-modal="true" aria-label="Study Session">
+        <div class="study-header">
+            <div>
+                <h2 style="margin:0; font-size:1.5rem;">Study Session</h2>
+                <span id="studyCounter" style="color:var(--text-light); font-size:0.9rem;">Card 1 of 10</span>
+            </div>
+            <button class="btn-secondary" onclick="studyApp.endStudySession()" aria-label="Close Study Mode">
+                <i data-lucide="x"></i> End
+            </button>
+        </div>
+
+        <div class="progress-bar-container">
+            <div id="studyProgress" class="progress-fill"></div>
+        </div>
+
+        <div id="studyCardSlot" class="study-card-wrapper">
+            <!-- Active Card injected here -->
+        </div>
+
+        <div class="study-controls">
+            <button class="btn-rate rate-fail" onclick="studyApp.rateCard('fail')">
+                <i data-lucide="x-circle"></i> <span>Missed (1)</span>
+            </button>
+            <button class="btn-rate rate-hard" onclick="studyApp.rateCard('hard')">
+                <i data-lucide="alert-circle"></i> <span>Hard (2)</span>
+            </button>
+            <button class="btn-rate rate-good" onclick="studyApp.rateCard('good')">
+                <i data-lucide="check-circle"></i> <span>Good (3)</span>
+            </button>
+        </div>
+
+        <p style="margin-top:1rem; color:var(--text-light); font-size:0.8rem;">
+            Tip: Use Space to flip, 1/2/3 to rate.
+        </p>
+    </div>
+
+    <!-- --- MODALS --- -->
+
+    <!-- AI Result Modal -->
+    <div class="modal-overlay" id="aiModal" onclick="ui.closeModalOnClick(event, 'aiModal')">
+        <div class="modal-content" role="dialog" aria-labelledby="modalTitle">
+            <div class="modal-header">
+                <div class="modal-title" id="modalTitle" style="font-weight:700; display:flex; gap:0.5rem; color:var(--primary);">
+                    <i data-lucide="sparkles"></i> AI Insight
+                </div>
+                <button class="btn-secondary" onclick="ui.closeModal('aiModal')" style="border:none;">
+                    <i data-lucide="x"></i>
+                </button>
+            </div>
+            <div class="modal-body" id="modalBody"></div>
+        </div>
+    </div>
+
+    <!-- API Key Modal -->
+    <div class="modal-overlay" id="keyModal" onclick="ui.closeModalOnClick(event, 'keyModal')">
+        <div class="modal-content" style="max-width:400px;">
+            <div class="modal-header">
+                <strong>Enter Gemini API Key</strong>
+                <button class="btn-secondary" onclick="ui.closeModal('keyModal')" style="border:none;"><i data-lucide="x"></i></button>
+            </div>
+            <div class="modal-body">
+                <p style="margin-bottom:1rem; font-size:0.9rem;">Required for Deep Dive & Quiz generation. Stored in memory only.</p>
+                <input type="password" id="apiKeyInput" style="width:100%; margin-bottom:1rem; padding:0.8rem;" placeholder="Paste API Key here...">
+                <button class="btn-primary" style="width:100%; justify-content:center;" onclick="ai.saveKey()">Save Key</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Summary Modal -->
+    <div class="modal-overlay" id="summaryModal">
+        <div class="modal-content" style="max-width:500px; text-align:center;">
+            <div class="modal-body">
+                <h2 style="font-size:2rem; color:var(--primary); margin-bottom:0.5rem;">Session Complete! 🎉</h2>
+                <p id="summaryText" style="color:var(--text-light); margin-bottom:2rem;">You reviewed 12 cards.</p>
+
+                <div style="display:flex; gap:1rem; justify-content:center;">
+                    <div style="text-align:center;">
+                        <div id="statGood" style="font-size:1.5rem; font-weight:800; color:var(--green-accent)">0</div>
+                        <div style="font-size:0.8rem; text-transform:uppercase;">Mastered</div>
+                    </div>
+                    <div style="text-align:center;">
+                        <div id="statHard" style="font-size:1.5rem; font-weight:800; color:var(--orange-accent)">0</div>
+                        <div style="font-size:0.8rem; text-transform:uppercase;">Hard</div>
+                    </div>
+                    <div style="text-align:center;">
+                        <div id="statFail" style="font-size:1.5rem; font-weight:800; color:var(--red-accent)">0</div>
+                        <div style="font-size:0.8rem; text-transform:uppercase;">Missed</div>
+                    </div>
+                </div>
+
+                <button class="btn-primary" style="margin-top:2rem; width:100%; justify-content:center;" onclick="studyApp.closeSummary()">
+                    Back to Deck
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /* --- DATA LAYER --- */
+        const initialCards = [
+            { id: 1, category: "Definitions", class: "cat-definitions", icon: "folder-open", title: "Worksheet vs. Workbook", question: "What is the fundamental difference?", answer: "<strong>Workbook:</strong> The entire Excel file (container).<br><strong>Worksheet:</strong> The individual 'tabs' (pages) within that file.", tip: "Shortcut: Ctrl + Page Up/Down switches tabs." },
+            { id: 2, category: "Shortcuts", class: "cat-shortcuts", icon: "lock", title: "Absolute Reference", question: "Which key locks a reference?", answer: "<strong>F4</strong> toggles between relative and absolute references ($A$1).", tip: "Press repeatedly to cycle modes." },
+            { id: 3, category: "Shortcuts", class: "cat-shortcuts", icon: "sigma", title: "AutoSum", question: "Instant SUM shortcut?", answer: "<strong>Alt + =</strong> inserts the SUM function for adjacent cells.", tip: "Select a range + empty row to sum all." },
+            { id: 4, category: "Functions", class: "cat-functions", icon: "calculator", title: "COUNT vs COUNTA", question: "Which counts what?", answer: "<strong>COUNT:</strong> Numbers only.<br><strong>COUNTA:</strong> Anything not empty.", tip: "Remember 'Count All'." },
+            { id: 5, category: "Logic", class: "cat-formulas", icon: "scale", title: "SUMIF vs SUMIFS", question: "Single vs Multiple Criteria?", answer: "<strong>SUMIF:</strong> One condition.<br><strong>SUMIFS:</strong> Multiple distinct conditions.", tip: "Always use SUMIFS for future-proofing." },
+            { id: 6, category: "Text", class: "cat-functions", icon: "wand", title: "Text Cleaning", question: "TRIM, PROPER, TEXTJOIN", answer: "<strong>TRIM:</strong> Remove spaces.<br><strong>PROPER:</strong> Capitalize words.<br><strong>TEXTJOIN:</strong> Combine with delimiter.", tip: "Nest them: =PROPER(TRIM(A1))" },
+            { id: 7, category: "Lookups", class: "cat-formulas", icon: "search", title: "XLOOKUP", question: "Why is it better than VLOOKUP?", answer: "Looks in any direction, defaults to exact match, handles errors natively, simpler syntax.", tip: "No more counting column index numbers!" },
+            { id: 8, category: "Date", class: "cat-functions", icon: "calendar", title: "TODAY vs NOW", question: "Static or Dynamic?", answer: "<strong>TODAY():</strong> Date only.<br><strong>NOW():</strong> Date + Time.<br>Both are volatile (update on recalc).", tip: "Ctrl + ; inserts static date." },
+            { id: 9, category: "Errors", class: "cat-errors", icon: "alert-triangle", title: "#DIV/0!", question: "What does it mean?", answer: "Division by zero or empty cell.", tip: "Wrap in IFERROR(formula, 0) to hide." },
+            { id: 10, category: "Viz", class: "cat-definitions", icon: "bar-chart", title: "Chart Selection", question: "Line vs Bar vs Pie", answer: "<strong>Line:</strong> Trends over time.<br><strong>Bar:</strong> Comparing categories.<br><strong>Pie:</strong> Parts of a whole.", tip: "Avoid pie charts with >5 slices." },
+            { id: 11, category: "Advanced", class: "cat-formulas", icon: "database", title: "Power Query", question: "What is its main purpose?", answer: "ETL Tool: Extract, Transform, Load. Cleans data before analysis.", tip: "Records steps to replay later." },
+            { id: 12, category: "AI", class: "cat-formulas", icon: "bot", title: "Excel Co-pilot", question: "What is it?", answer: "LLM integrated into Excel to write formulas, analyze trends, and visualize data from prompts.", tip: "Uses your file context for answers." }
+        ];
+
+        /* --- LOGIC LAYER --- */
+        const studyApp = {
+            cards: [],
+            displayCards: [],
+            session: { active: false, queue: [], currentIndex: 0, results: { good:0, hard:0, fail:0 } },
+            filters: { search: "", category: "all", sort: "default" },
+
+            init() {
+                // Initialize with stat tracking properties
+                this.cards = initialCards.map(c => ({ ...c, misses: 0, mastery: 0 }));
+                this.displayCards = [...this.cards];
+                ui.renderGrid();
+                ui.renderCategories();
+                this.setupKeyboard();
+            },
+
+            handleSearch(query) {
+                this.filters.search = query.toLowerCase();
+                this.applyFilters();
+            },
+
+            filterCategory(cat) {
+                this.filters.category = cat;
+                this.applyFilters();
+                ui.updateCategoryChips(cat);
+            },
+
+            handleSort(method) {
+                this.filters.sort = method;
+                this.applyFilters();
+            },
+
+            applyFilters() {
+                let result = this.cards.filter(card => {
+                    const matchesSearch = (card.title + card.question + card.answer).toLowerCase().includes(this.filters.search);
+                    const matchesCat = this.filters.category === "all" || card.category === this.filters.category;
+                    return matchesSearch && matchesCat;
+                });
+
+                if (this.filters.sort === "random") {
+                    result.sort(() => Math.random() - 0.5);
+                } else if (this.filters.sort === "hardest") {
+                    result.sort((a, b) => b.misses - a.misses);
+                } else {
+                    result.sort((a, b) => a.id - b.id); // Default ID sort
+                }
+
+                this.displayCards = result;
+                ui.renderGrid();
+            },
+
+            /* Study Session Logic */
+            startStudySession() {
+                if(this.displayCards.length === 0) return alert("No cards to study!");
+
+                this.session = {
+                    active: true,
+                    queue: [...this.displayCards], // Study current filter view
+                    currentIndex: 0,
+                    results: { good: 0, hard: 0, fail: 0 }
+                };
+
+                ui.showStudyOverlay();
+                ui.renderStudyCard(this.session.queue[0]);
+                ui.updateStudyProgress();
+            },
+
+            rateCard(rating) {
+                if(!this.session.active) return;
+
+                const card = this.session.queue[this.session.currentIndex];
+                this.session.results[rating]++;
+
+                // Track mastery in background
+                if(rating === 'fail') card.misses++;
+
+                this.session.currentIndex++;
+
+                if(this.session.currentIndex >= this.session.queue.length) {
+                    this.showSummary();
+                } else {
+                    ui.renderStudyCard(this.session.queue[this.session.currentIndex]);
+                    ui.updateStudyProgress();
+                }
+            },
+
+            endStudySession() {
+                this.session.active = false;
+                document.getElementById('studyOverlay').classList.remove('active');
+            },
+
+            showSummary() {
+                this.endStudySession();
+                document.getElementById('statGood').textContent = this.session.results.good;
+                document.getElementById('statHard').textContent = this.session.results.hard;
+                document.getElementById('statFail').textContent = this.session.results.fail;
+                document.getElementById('summaryText').textContent = `You reviewed ${this.session.queue.length} cards.`;
+                ui.openModal('summaryModal');
+            },
+
+            closeSummary() {
+                ui.closeModal('summaryModal');
+            },
+
+            setupKeyboard() {
+                document.addEventListener('keydown', (e) => {
+                    if (this.session.active) {
+                        if (e.key === 'Escape') this.endStudySession();
+                        if (e.key === ' ' || e.key === 'Enter') ui.flipStudyCard();
+                        if (e.key === '1') this.rateCard('fail');
+                        if (e.key === '2') this.rateCard('hard');
+                        if (e.key === '3') this.rateCard('good');
+                        return;
+                    }
+
+                    if (e.key === 'Escape') {
+                        document.querySelectorAll('.modal-overlay.active').forEach(m => m.classList.remove('active'));
+                    }
+
+                    // Grid navigation handled by default focus behavior + tabindex
+                });
+            }
+        };
+
+        /* --- UI LAYER --- */
+        const ui = {
+            renderGrid() {
+                const grid = document.getElementById('cardGrid');
+                grid.innerHTML = studyApp.displayCards.map((card, index) => this.createCardHTML(card, index)).join('');
+                if(window.lucide) window.lucide?.createIcons();
+            },
+
+            createCardHTML(card, index) {
+                return `
+                <div class="card-container" tabindex="0" onkeydown="if(event.key==='Enter' || event.key===' ') { this.classList.toggle('flipped'); event.preventDefault(); }" onclick="ui.handleCardClick(event, this)">
+                    <div class="card-inner">
+                        <div class="card-front ${card.class}">
+                            <div class="card-category-badge">${card.category}</div>
+                            <div class="icon-wrapper"><i data-lucide="${card.icon}"></i></div>
+                            <div class="card-title">${card.title}</div>
+                            <div class="card-question">${card.question}</div>
+                            <div class="flip-btn"><i data-lucide="rotate-cw" size="14"></i> Flip</div>
+                        </div>
+                        <div class="card-back ${card.class}">
+                            <div class="card-content-scroll">
+                                <div class="answer-section">
+                                    <span class="answer-label">Answer</span>
+                                    <div class="answer-text">${card.answer}</div>
+                                </div>
+                                <div class="divider"></div>
+                                <div class="pro-tip-box">
+                                    <div class="pro-tip-title"><i data-lucide="lightbulb" size="12"></i> Pro Tip</div>
+                                    ${card.tip}
+                                </div>
+                            </div>
+                            <div class="ai-actions">
+                                <button class="btn-ai" onclick="ai.trigger('explain', ${card.id})">Explain</button>
+                                <button class="btn-ai" onclick="ai.trigger('quiz', ${card.id})">Quiz Me</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>`;
+            },
+
+            handleCardClick(e, el) {
+                // Prevent flip if clicking buttons or selecting text
+                if(e.target.closest('button')) return;
+                if(window.getSelection().toString().length > 0) return;
+                el.classList.toggle('flipped');
+            },
+
+            renderCategories() {
+                const cats = ['all', ...new Set(initialCards.map(c => c.category))];
+                const html = cats.map(c =>
+                    `<button class="btn-chip ${c === 'all' ? 'active' : ''}" onclick="studyApp.filterCategory('${c}')">${c.toUpperCase()}</button>`
+                ).join('');
+                document.getElementById('categoryChips').innerHTML = html;
+            },
+
+            updateCategoryChips(activeCat) {
+                const chips = document.querySelectorAll('.btn-chip');
+                chips.forEach(chip => {
+                    if(chip.innerText.toLowerCase() === activeCat.toLowerCase()) chip.classList.add('active');
+                    else chip.classList.remove('active');
+                });
+            },
+
+            /* Study Mode UI */
+            showStudyOverlay() {
+                document.getElementById('studyOverlay').classList.add('active');
+            },
+
+            renderStudyCard(card) {
+                const wrapper = document.getElementById('studyCardSlot');
+                // Reuse card HTML logic but strip focus indices to prevent tabbing out
+                wrapper.innerHTML = this.createCardHTML(card, -1);
+                // Ensure unflipped initially
+                const el = wrapper.querySelector('.card-container');
+                el.classList.remove('flipped');
+                if(window.lucide) window.lucide?.createIcons();
+            },
+
+            flipStudyCard() {
+                const el = document.querySelector('#studyCardSlot .card-container');
+                if(el) el.classList.toggle('flipped');
+            },
+
+            updateStudyProgress() {
+                const { currentIndex, queue } = studyApp.session;
+                const pct = ((currentIndex) / queue.length) * 100;
+                document.getElementById('studyProgress').style.width = `${pct}%`;
+                document.getElementById('studyCounter').textContent = `Card ${currentIndex + 1} of ${queue.length}`;
+            },
+
+            /* Modals & Theme */
+            openModal(id) {
+                document.getElementById(id).classList.add('active');
+                // Focus trap logic could go here
+            },
+
+            closeModal(id) {
+                document.getElementById(id).classList.remove('active');
+            },
+
+            closeModalOnClick(e, id) {
+                if(e.target.id === id) this.closeModal(id);
+            },
+
+            changeTheme(theme) {
+                const body = document.getElementById('appBody');
+                if(theme === 'light') body.removeAttribute('data-theme');
+                else body.setAttribute('data-theme', theme);
+            }
+        };
+
+        /* --- AI & SECURITY LAYER --- */
+        const ai = {
+            apiKey: "",
+            cache: {}, // Simple memory cache
+
+            saveKey() {
+                const input = document.getElementById('apiKeyInput');
+                if(input.value.trim()) {
+                    this.apiKey = input.value.trim();
+                    ui.closeModal('keyModal');
+                    alert("Key Saved for Session");
+                }
+            },
+
+            async trigger(type, cardId) {
+                if(!this.apiKey) { ui.openModal('keyModal'); return; }
+
+                const card = studyApp.cards.find(c => c.id === cardId);
+                const cacheKey = `${cardId}-${type}`;
+
+                ui.openModal('aiModal');
+                const modalBody = document.getElementById('modalBody');
+
+                // Check Cache
+                if(this.cache[cacheKey]) {
+                    modalBody.innerHTML = this.cache[cacheKey];
+                    return;
+                }
+
+                modalBody.innerHTML = `<div class="loader"><div class="spinner"></div><p>Gemini Thinking...</p></div>`;
+
+                // Build Prompt
+                let prompt = "";
+                if (type === 'explain') {
+                    prompt = `Explain the Excel concept "${card.title}" (${card.question}) simply. Use an analogy and a step-by-step example. Format in Markdown. Max 150 words.`;
+                } else {
+                    prompt = `Create a multiple-choice question for "${card.title}". Format: **Question**, A/B/C/D, **Answer**, **Explanation**. Markdown.`;
+                }
+
+                try {
+                    const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${this.apiKey}`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+                    });
+
+                    const data = await response.json();
+                    if(data.error) throw new Error(data.error.message);
+
+                    const rawText = data.candidates[0].content.parts[0].text;
+
+                    // SECURITY: Parse Markdown -> Sanitize HTML -> Render
+                    const rawHtml = marked.parse(rawText);
+                    const cleanHtml = DOMPurify.sanitize(rawHtml);
+
+                    this.cache[cacheKey] = cleanHtml;
+                    modalBody.innerHTML = cleanHtml;
+
+                } catch (err) {
+                    modalBody.textContent = "Request failed: " + err.message;
+                }
+            }
+        };
+
+        // Boot
+        window.onload = () => studyApp.init();
+
+    </script>
+</body>
+</html>
